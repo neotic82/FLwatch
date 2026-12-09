@@ -59,6 +59,10 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .imageScale(.small)
                     .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
+            } else if entry.currentIOB > 0 {
+                Image(systemName: "syringe.fill")
+                    .imageScale(.small)
+                    .foregroundStyle(secondaryColor)
             }
             Text(currentIOB)
         }
