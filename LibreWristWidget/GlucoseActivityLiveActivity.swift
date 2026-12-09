@@ -458,12 +458,26 @@ private struct MediumSupplementalActivityView: View {
 //                Text("12:34")
 //#if false
                 if contentState.showTimer {
-                    // Same time-since-last-reading icon as in the Home Screen widgets, kept next to the digits.
-                    Text("\(Text(Image(systemName: "sensor")).font(.subheadline.weight(.semibold))) \(Text(.currentDate, format: .stopwatch(startingAt: contentState.latestTimestamp, showsHours: false, maxFieldCount: 2, maxPrecision: .seconds(1))))")
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 78, alignment: .trailing)
+                    // Same time-since-last-reading icon as in the Home Screen widgets. A live stopwatch
+                    // drops images interpolated into it, so the icon is a separate view; the stopwatch
+                    // always shows MM:SS, so a tight frame keeps the icon next to the digits.
+                    HStack(spacing: 3) {
+                        Image(systemName: "sensor")
+                            .font(.subheadline.weight(.semibold))
+                        Text(
+                            .currentDate,
+                            format: .stopwatch(
+                                startingAt: contentState.latestTimestamp,
+                                showsHours: false,
+                                maxFieldCount: 2,
+                                maxPrecision: .seconds(1)
+                            )
+                        )
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 50, alignment: .trailing)
+                    }
                 }
 //#endif
             }
