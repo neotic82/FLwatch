@@ -85,7 +85,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
     /// Time since the last reading. The icon is a separate view so it always takes the colour,
     /// and the digits sit on the icon's side of the template, never truncated.
-    private func elapsedView(iconFont: Font = .subheadline.weight(.semibold)) -> some View {
+    private func elapsedView(iconFont: Font = .subheadline.weight(.semibold), alignsRight: Bool = false) -> some View {
         HStack(spacing: 3) {
             Image(systemName: "sensor")
                 .font(iconFont)
@@ -93,12 +93,12 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .hidden()
-                .overlay(alignment: .leading) {
+                .overlay(alignment: alignsRight ? .trailing : .leading) {
                     Text(entry.date, style: .timer)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(alignsRight ? .trailing : .leading)
                 }
         }
         .foregroundStyle(secondaryColor)
@@ -274,7 +274,8 @@ struct FLwatchFullGraphWidgetEntryView: View {
                         // Line the icon up with the right edge of the values below.
                         .padding(.trailing, -4)
                     iobView
-                    elapsedView()
+                    // Right edge in line with the insulin on board above.
+                    elapsedView(alignsRight: true)
                 }
                 .font(.body.weight(.heavy))
                 .monospacedDigit()
