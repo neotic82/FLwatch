@@ -187,7 +187,7 @@ struct FLwatchGraphWidgetEntryView : View {
                             Image(systemName: "plus")
                                 .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
-                                .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
+                                .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 0))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -199,7 +199,7 @@ struct FLwatchGraphWidgetEntryView : View {
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
                                 // No content margins in this widget: keep clear of the rounded corner.
-                                .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 12))
+                                .padding(EdgeInsets(top: 6, leading: 2, bottom: 4, trailing: 12))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -242,6 +242,8 @@ struct FLwatchGraphWidgetEntryView : View {
                     HStack {
                         Spacer()
                         addInsulinButton
+                            // Keep the two buttons close together.
+                            .padding(.trailing, -6)
                         refreshButton
                     }
                     Spacer(minLength: 0)
