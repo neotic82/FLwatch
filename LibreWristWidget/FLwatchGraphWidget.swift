@@ -387,18 +387,25 @@ struct FLwatchGraphWidget: Widget {
 enum WidgetGlucoseDelta {
     /// Looks back at most 16 minutes, so that both 1-minute and 15-minute histories give a recent delta.
     static func text(last: LibreLinkUpGlucose, graph: [LibreLinkUpGlucose], uom: Int) -> String? {
-        let lastValue = last.glucose.value
-        guard lastValue > 0 else { return nil }
-        let lastDate = last.glucose.date
-        let previous = graph
+        text(
+            latestValue: last.glucose.value,
+            latestDate: last.glucose.date,
+            readings: graph.map { (date: $0.glucose.date, value: $0.glucose.value) },
+            uom: uom
+        )
+    }
+
+    static func text(latestValue: Int, latestDate: Date, readings: [(date: Date, value: Int)], uom: Int) -> String? {
+        guard latestValue > 0 else { return nil }
+        let previous = readings
             .filter {
-                $0.glucose.value > 0
-                    && $0.glucose.date < lastDate.addingTimeInterval(-60)
-                    && $0.glucose.date >= lastDate.addingTimeInterval(-16 * 60)
+                $0.value > 0
+                    && $0.date < latestDate.addingTimeInterval(-60)
+                    && $0.date >= latestDate.addingTimeInterval(-16 * 60)
             }
-            .max { $0.glucose.date < $1.glucose.date }
+            .max { $0.date < $1.date }
         guard let previous else { return nil }
-        let difference = lastValue - previous.glucose.value
+        let difference = latestValue - previous.value
 
         if GlucoseUnit(uom: uom) == .mmoll {
             let mmol = (difference.toMmolL() * 10).rounded() / 10
