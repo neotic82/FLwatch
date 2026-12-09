@@ -88,6 +88,22 @@ struct FLwatchFullGraphWidgetEntryView: View {
             .frame(width: timerWidth + 20, alignment: trailing ? .trailing : .leading)
     }
 
+    /// IOB and time since the last reading (and the delta, if asked) in one font, never truncated.
+    private func footerRow(spacing: CGFloat, timerWidth: CGFloat, font: Font, iconFont: Font, showsDelta: Bool) -> some View {
+        HStack(spacing: spacing) {
+            if showsDelta, let glucoseDelta {
+                Text(verbatim: glucoseDelta)
+            }
+            iobView
+            elapsedView(timerWidth: timerWidth, iconFont: iconFont)
+        }
+        .font(font)
+        .monospacedDigit()
+        .lineLimit(1)
+        .fixedSize()
+        .foregroundColor(secondaryColor)
+    }
+
     private var refreshButton: some View {
         Button(intent: ReloadWidgetIntent()) {
             Image(systemName: "arrow.clockwise")
@@ -300,19 +316,13 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
                 graphView(style: smallChartStyle)
 
-                HStack(spacing: 10) {
-                    if let glucoseDelta {
-                        Text(verbatim: glucoseDelta)
-                    }
-                    iobView
-                    elapsedView(timerWidth: 44, iconFont: .caption2.weight(.semibold))
+                // The first variant that fits is used, so the whole row always shares one size.
+                ViewThatFits(in: .horizontal) {
+                    footerRow(spacing: 10, timerWidth: 44, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 8, timerWidth: 40, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 6, timerWidth: 36, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
                 }
                 .frame(maxWidth: .infinity)
-                .font(.footnote.weight(.heavy))
-                .monospacedDigit()
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-                .foregroundColor(secondaryColor)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 6)
             }
@@ -359,15 +369,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .lineLimit(1)
                     .foregroundColor(secondaryColor)
                     Spacer(minLength: 0)
-                    HStack(spacing: 6) {
-                        iobView
-                        elapsedView(timerWidth: 56)
+                    ViewThatFits(in: .horizontal) {
+                        footerRow(spacing: 8, timerWidth: 56, font: .body.weight(.heavy), iconFont: .subheadline.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, timerWidth: 50, font: .subheadline.weight(.heavy), iconFont: .footnote.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, timerWidth: 44, font: .footnote.weight(.heavy), iconFont: .caption.weight(.semibold), showsDelta: false)
                     }
-                    .font(.body.weight(.heavy))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
-                    .foregroundColor(secondaryColor)
                 }
                 .frame(width: 150)
                 .padding(.vertical, 8)
