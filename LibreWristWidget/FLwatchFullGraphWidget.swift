@@ -53,19 +53,36 @@ struct FLwatchFullGraphWidgetEntryView: View {
         entry.currentIOB == 0
     }
 
+    /// Icon width when the icons stand in a column on the right, as in the large widget.
+    private let rightIconColumnWidth: CGFloat = 24
+
+    @ViewBuilder
+    private var iobIcon: some View {
+        if hasNoIOB {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .imageScale(.small)
+                .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
+        } else if entry.currentIOB > 0 {
+            // Insulin still acting, decaying over time.
+            Image(systemName: "chart.line.downtrend.xyaxis")
+                .imageScale(.small)
+                .foregroundStyle(secondaryColor)
+        }
+    }
+
     private var iobView: some View {
         HStack(spacing: 2) {
-            if hasNoIOB {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .imageScale(.small)
-                    .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
-            } else if entry.currentIOB > 0 {
-                // Insulin still acting, decaying over time.
-                Image(systemName: "chart.line.downtrend.xyaxis")
-                    .imageScale(.small)
-                    .foregroundStyle(secondaryColor)
-            }
+            iobIcon
             Text(currentIOB)
+        }
+    }
+
+    /// Value first, icon after it in a fixed-width column, so values and icons line up on the right.
+    private var iobViewIconOnRight: some View {
+        HStack(spacing: 2) {
+            Text(currentIOB)
+            iobIcon
+                .frame(width: rightIconColumnWidth)
         }
     }
 
@@ -86,9 +103,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
     /// Time since the last reading. The icon is a separate view so it always takes the colour,
     /// and the digits sit on the icon's side of the template, never truncated.
     private func elapsedView(iconFont: Font = .subheadline.weight(.semibold), alignsRight: Bool = false) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: "sensor")
-                .font(iconFont)
+        HStack(spacing: alignsRight ? 2 : 3) {
+            if !alignsRight {
+                Image(systemName: "sensor")
+                    .font(iconFont)
+            }
             Text(verbatim: elapsedTemplate)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -100,6 +119,12 @@ struct FLwatchFullGraphWidgetEntryView: View {
                         .minimumScaleFactor(0.6)
                         .multilineTextAlignment(alignsRight ? .trailing : .leading)
                 }
+            if alignsRight {
+                // Digits, then the icon in the same right-hand column as the insulin icon.
+                Image(systemName: "sensor")
+                    .font(iconFont)
+                    .frame(width: rightIconColumnWidth)
+            }
         }
         .foregroundStyle(secondaryColor)
     }
@@ -288,8 +313,8 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     }
                     // Line the icon up with the right edge of the values below.
                     .padding(.trailing, -4)
-                    iobView
-                    // Right edge in line with the insulin on board above.
+                    // Values on the left of a column of icons, all lined up on the right.
+                    iobViewIconOnRight
                     elapsedView(alignsRight: true)
                 }
                 .font(.body.weight(.heavy))
