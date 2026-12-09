@@ -309,8 +309,6 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 VStack(alignment: .trailing, spacing: 6) {
                     HStack(spacing: 0) {
                         addInsulinButton
-                            // Keep the two buttons close together.
-                            .padding(.trailing, -6)
                         refreshButton
                     }
                     // Line the icon up with the right edge of the values below.
