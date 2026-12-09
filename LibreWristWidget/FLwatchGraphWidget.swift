@@ -177,9 +177,9 @@ struct FLwatchGraphWidgetEntryView : View {
 
                 // The first variant that fits is used, so the whole row always shares one size.
                 ViewThatFits(in: .horizontal) {
-                    footerRow(spacing: 10, timerWidth: 44, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 8, timerWidth: 40, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 6, timerWidth: 36, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 38, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 35, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 4, timerWidth: 32, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 14)

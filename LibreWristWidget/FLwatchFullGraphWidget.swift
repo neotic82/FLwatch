@@ -167,20 +167,42 @@ struct FLwatchFullGraphWidgetEntryView: View {
         entry.insulinMarkers.max { $0.timestamp < $1.timestamp }
     }
 
-    private func statView<Value: View>(_ title: LocalizedStringKey, @ViewBuilder value: () -> Value) -> some View {
+    private func statView<Value: View>(_ title: LocalizedStringKey, labelFont: Font, @ViewBuilder value: () -> Value) -> some View {
         VStack(spacing: 1) {
             Text(title)
-                .font(.caption2.weight(.semibold))
+                .font(labelFont)
                 .textCase(.uppercase)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
             value()
                 .font(.subheadline.weight(.heavy))
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
+        .fixedSize()
         .frame(maxWidth: .infinity)
+    }
+
+    /// Minimum, average, maximum and time of the last dose, all labels in one font.
+    private func statsRow(labelFont: Font) -> some View {
+        HStack(spacing: 4) {
+            statView("Min", labelFont: labelFont) {
+                Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+            }
+            statView("Avg", labelFont: labelFont) {
+                Text(verbatim: periodStats.map { $0.average.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+            }
+            statView("Max", labelFont: labelFont) {
+                Text(verbatim: periodStats.map { $0.maximum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+            }
+            // Only the time: the insulin on board at the top is what matters most.
+            statView("Last dose", labelFont: labelFont) {
+                if let marker = lastInsulinMarker {
+                    Text(marker.timestamp, style: .time)
+                } else {
+                    Text(verbatim: "--")
+                }
+            }
+        }
     }
 
     private func rangeLegendItem(_ title: LocalizedStringKey, color: Color, percent: Int) -> some View {
@@ -253,27 +275,10 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 .foregroundColor(secondaryColor)
             }
 
-            HStack(spacing: 4) {
-                statView("Min") {
-                    Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
-                }
-                statView("Avg") {
-                    Text(verbatim: periodStats.map { $0.average.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
-                }
-                statView("Max") {
-                    Text(verbatim: periodStats.map { $0.maximum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
-                }
-                statView("Last dose") {
-                    if let marker = lastInsulinMarker {
-                        HStack(spacing: 3) {
-                            Text(verbatim: String(format: "%.1fu", Double(marker.insulinUnitsInHundredths) / 100))
-                            Text(marker.timestamp, style: .time)
-                                .fontWeight(.semibold)
-                        }
-                    } else {
-                        Text(verbatim: "--")
-                    }
-                }
+            // The first variant that fits is used, so all labels share one size.
+            ViewThatFits(in: .horizontal) {
+                statsRow(labelFont: .caption2.weight(.semibold))
+                statsRow(labelFont: .system(size: 9, weight: .semibold))
             }
             .foregroundColor(secondaryColor)
         }
@@ -318,9 +323,9 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
                 // The first variant that fits is used, so the whole row always shares one size.
                 ViewThatFits(in: .horizontal) {
-                    footerRow(spacing: 10, timerWidth: 44, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 8, timerWidth: 40, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 6, timerWidth: 36, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 38, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 35, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 4, timerWidth: 32, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 14)
