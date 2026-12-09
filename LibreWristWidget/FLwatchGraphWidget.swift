@@ -68,11 +68,9 @@ struct FLwatchGraphWidgetEntryView : View {
                     .imageScale(.small)
                     .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
             } else if entry.currentIOB > 0 {
-                // The symbol is diagonal: stand it upright so it takes less width.
-                Image(systemName: "syringe.fill")
+                // Insulin still acting: a drop, as insulin is usually shown in diabetes apps.
+                Image(systemName: "drop.fill")
                     .imageScale(.small)
-                    .rotationEffect(.degrees(-45))
-                    .padding(.horizontal, -2)
                     .foregroundStyle(secondaryColor)
             }
             Text(currentIOB)
