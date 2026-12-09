@@ -184,7 +184,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
     }
 
     private func statView<Value: View>(_ title: LocalizedStringKey, labelFont: Font, @ViewBuilder value: () -> Value) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(spacing: 1) {
             Text(title)
                 .font(labelFont)
                 .textCase(.uppercase)
@@ -198,7 +198,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
     /// Minimum, average, maximum and time of the last dose, all labels in one font.
     private func statsRow(labelFont: Font) -> some View {
-        LeadingColumns {
+        EqualColumns {
             statView("Min", labelFont: labelFont) {
                 Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
             }
@@ -214,6 +214,17 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     Text(marker.timestamp, style: .time)
                 } else {
                     Text(verbatim: "--")
+                }
+            }
+        }
+        // Thin lines between the four columns.
+        .overlay {
+            GeometryReader { proxy in
+                ForEach(1..<4, id: \.self) { index in
+                    Rectangle()
+                        .fill(secondaryColor.opacity(0.35))
+                        .frame(width: 1, height: proxy.size.height * 0.8)
+                        .position(x: proxy.size.width * CGFloat(index) / 4, y: proxy.size.height / 2)
                 }
             }
         }
@@ -459,12 +470,12 @@ private struct FullGraphPeriodStats {
     var inRangePercent: Int { max(0, 100 - belowPercent - abovePercent) }
 }
 
-/// Lays its subviews out in columns of equal width, each one at the left of its column,
-/// like a table: labels and values start on the same evenly spaced lines.
-private struct LeadingColumns: Layout {
+/// Lays its subviews out in columns of equal width, each one centred in its column.
+private struct EqualColumns: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let neededWidth = (sizes.map(\.width).max() ?? 0) * CGFloat(subviews.count)
+        // Keep a little room on each side, clear of the separator lines.
+        let neededWidth = ((sizes.map(\.width).max() ?? 0) + 8) * CGFloat(subviews.count)
         let height = sizes.map(\.height).max() ?? 0
         guard let proposedWidth = proposal.width, proposedWidth.isFinite else {
             return CGSize(width: neededWidth, height: height)
@@ -477,8 +488,8 @@ private struct LeadingColumns: Layout {
         let columnWidth = bounds.width / CGFloat(subviews.count)
         for (index, subview) in subviews.enumerated() {
             subview.place(
-                at: CGPoint(x: bounds.minX + columnWidth * CGFloat(index), y: bounds.midY),
-                anchor: .leading,
+                at: CGPoint(x: bounds.minX + columnWidth * (CGFloat(index) + 0.5), y: bounds.midY),
+                anchor: .center,
                 proposal: ProposedViewSize(width: columnWidth, height: bounds.height)
             )
         }
