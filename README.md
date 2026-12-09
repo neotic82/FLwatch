@@ -9,8 +9,13 @@ FLwatch is free and open source.
 🌐 **Homepage, download and usage instructions: [flwatch.app](https://flwatch.app/)**
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/68ec6106-4866-442d-8e78-bc80ddba2608" alt="FLwatch on iPhone and Apple Watch" width="49%">
-  <img src="https://github.com/user-attachments/assets/68a92ba6-c590-4b3f-87ad-9ab77c36cb8c" alt="FLwatch screens" width="49%">
+  <img src="https://flwatch.app/assets/img/iphone-01@2x.png" alt="FLwatch on iPhone" width="32%">
+  <img src="https://flwatch.app/assets/img/iphone-02@2x.png" alt="FLwatch on iPhone" width="32%">
+  <img src="https://flwatch.app/assets/img/iphone-05@2x.png" alt="FLwatch on iPhone" width="32%">
+</p>
+<p align="center">
+  <img src="https://flwatch.app/assets/img/watch-02@2x.png" alt="FLwatch on Apple Watch" width="30%">
+  <img src="https://flwatch.app/assets/img/watch-04@2x.png" alt="FLwatch on Apple Watch" width="30%">
 </p>
 
 > [!WARNING]
