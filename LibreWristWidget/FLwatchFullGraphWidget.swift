@@ -120,6 +120,143 @@ struct FLwatchFullGraphWidgetEntryView: View {
         )
     }
     
+    private var largeChartStyle: FullGraphWidgetChartStyle {
+        .init(
+            xAxisFont: .system(size: 10, weight: .regular),
+            yAxisFont: .system(size: 10, weight: .regular),
+            graphLineWidth: 2,
+            graphPointSize: 5,
+            minutePointSize: 5,
+            overlayLineWidth: 2,
+            insulinMarkerFontSize: 12,
+            insulinAnnotationFont: .system(size: 10, weight: .regular)
+        )
+    }
+
+    /// Readings of the period the chart shows, for the statistics of the large widget.
+    private var periodStats: FullGraphPeriodStats? {
+        let start = Date.now.addingTimeInterval(-6 * 60 * 60)
+        let values = entry.graph
+            .filter { $0.glucose.value > 0 && $0.glucose.date >= start }
+            .map(\.glucose.value)
+        return FullGraphPeriodStats(values: values, targetLow: entry.targetLow, targetHigh: entry.targetHigh)
+    }
+
+    private var lastInsulinMarker: FullGraphGlucoseMeasurementIOBEntry.InsulinMarker? {
+        entry.insulinMarkers.max { $0.timestamp < $1.timestamp }
+    }
+
+    private func statView<Value: View>(_ title: LocalizedStringKey, @ViewBuilder value: () -> Value) -> some View {
+        VStack(spacing: 1) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            value()
+                .font(.subheadline.weight(.heavy))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func rangeLegendItem(_ title: LocalizedStringKey, color: Color, share: Double) -> some View {
+        HStack(spacing: 3) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(title)
+            Text(verbatim: "\(Int((share * 100).rounded()))%")
+                .fontWeight(.heavy)
+                .monospacedDigit()
+        }
+    }
+
+    private var largeWidget: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(verbatim: glucose)
+                            .font(.system(size: 50, weight: glucoseFontWeight))
+                            .strikethrough(isStaleGlucose)
+                        Text(verbatim: entry.lastGlucoseMeasurement.trendArrow?.symbol ?? "-")
+                            .font(.system(size: 38, weight: .heavy, design: .monospaced))
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundColor(primaryColor)
+                    .widgetAccentable()
+                    HStack(spacing: 6) {
+                        Text(verbatim: unitLabel)
+                        if let glucoseDelta {
+                            Text(verbatim: glucoseDelta)
+                                .fontWeight(.heavy)
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(secondaryColor)
+                }
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 6) {
+                    refreshButton
+                    iobView
+                    elapsedView(timerWidth: 56)
+                }
+                .font(.body.weight(.heavy))
+                .monospacedDigit()
+                .lineLimit(1)
+                .foregroundColor(secondaryColor)
+            }
+
+            graphView(style: largeChartStyle)
+                .frame(maxHeight: .infinity)
+
+            if let stats = periodStats {
+                VStack(spacing: 4) {
+                    TimeInRangeBar(stats: stats)
+                    HStack(spacing: 10) {
+                        rangeLegendItem("Low", color: .red, share: stats.below)
+                        rangeLegendItem("In range", color: .green, share: stats.inRange)
+                        rangeLegendItem("High", color: .orange, share: stats.above)
+                    }
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                }
+                .foregroundColor(secondaryColor)
+            }
+
+            HStack(spacing: 4) {
+                statView("Min") {
+                    Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+                }
+                statView("Avg") {
+                    Text(verbatim: periodStats.map { $0.average.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+                }
+                statView("Max") {
+                    Text(verbatim: periodStats.map { $0.maximum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
+                }
+                statView("Last dose") {
+                    if let marker = lastInsulinMarker {
+                        HStack(spacing: 3) {
+                            Text(verbatim: String(format: "%.1fu", Double(marker.insulinUnitsInHundredths) / 100))
+                            Text(marker.timestamp, style: .time)
+                                .fontWeight(.semibold)
+                        }
+                    } else {
+                        Text(verbatim: "--")
+                    }
+                }
+            }
+            .foregroundColor(secondaryColor)
+        }
+        .padding(16)
+    }
+
     @ViewBuilder
     var body: some View {
         switch family {
@@ -237,6 +374,16 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 }
             }
             
+        case .systemLarge:
+            largeWidget
+                .containerBackground(for: .widget) {
+                    if colorScheme == .dark {
+                        Color.black
+                    } else {
+                        WidgetRangeBackground(color: entry.lastGlucoseMeasurement.color.color)
+                    }
+                }
+
         default:
             VStack(alignment: .center) {
                 Text("default")
@@ -249,6 +396,44 @@ struct FLwatchFullGraphWidgetEntryView: View {
     
     fileprivate func graphView(style: FullGraphWidgetChartStyle) -> some View {
         FullGraphWidgetChart(entry: entry, showsAxes: true, style: style)
+    }
+}
+
+/// Share of readings below, inside and above the target range, with the minimum,
+/// average and maximum of the same readings.
+private struct FullGraphPeriodStats {
+    let below: Double
+    let inRange: Double
+    let above: Double
+    let minimum: Int
+    let average: Int
+    let maximum: Int
+
+    init?(values: [Int], targetLow: Int, targetHigh: Int) {
+        guard let minimum = values.min(), let maximum = values.max() else { return nil }
+        let count = Double(values.count)
+        below = Double(values.filter { $0 < targetLow }.count) / count
+        above = Double(values.filter { $0 > targetHigh }.count) / count
+        inRange = max(0, 1 - below - above)
+        self.minimum = minimum
+        self.maximum = maximum
+        average = Int((Double(values.reduce(0, +)) / count).rounded())
+    }
+}
+
+private struct TimeInRangeBar: View {
+    let stats: FullGraphPeriodStats
+
+    var body: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 0) {
+                Color.red.frame(width: proxy.size.width * stats.below)
+                Color.green.frame(width: proxy.size.width * stats.inRange)
+                Color.orange.frame(width: proxy.size.width * stats.above)
+            }
+        }
+        .frame(height: 8)
+        .clipShape(Capsule())
     }
 }
 
@@ -585,7 +770,7 @@ struct FLwatchFullGraphWidget: Widget {
         ) { entry in
             FLwatchFullGraphWidgetEntryView(entry: entry)
         }
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .configurationDisplayName("Glucose Full Graph Widget")
         .description("This widget displays the full glucose graph and latest blood glucose value.")
         .contentMarginsDisabled()
@@ -599,6 +784,12 @@ struct FLwatchFullGraphWidget: Widget {
 }
 
 #Preview("fullGraphSystMed", as: .systemMedium) {
+    FLwatchFullGraphWidget()
+} timeline: {
+    FullGraphGlucoseMeasurementIOBEntry.sampleEntry
+}
+
+#Preview("fullGraphSystLarge", as: .systemLarge) {
     FLwatchFullGraphWidget()
 } timeline: {
     FullGraphGlucoseMeasurementIOBEntry.sampleEntry
