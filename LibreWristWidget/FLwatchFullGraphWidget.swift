@@ -60,8 +60,8 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .imageScale(.small)
                     .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
             } else if entry.currentIOB > 0 {
-                // Insulin still acting: a drop, as insulin is usually shown in diabetes apps.
-                Image(systemName: "drop.fill")
+                // Insulin still acting, decaying over time.
+                Image(systemName: "chart.line.downtrend.xyaxis")
                     .imageScale(.small)
                     .foregroundStyle(secondaryColor)
             }
