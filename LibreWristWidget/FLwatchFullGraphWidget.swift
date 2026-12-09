@@ -184,7 +184,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
     }
 
     private func statView<Value: View>(_ title: LocalizedStringKey, labelFont: Font, @ViewBuilder value: () -> Value) -> some View {
-        VStack(spacing: 1) {
+        VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .font(labelFont)
                 .textCase(.uppercase)
@@ -198,7 +198,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
     /// Minimum, average, maximum and time of the last dose, all labels in one font.
     private func statsRow(labelFont: Font) -> some View {
-        SpreadRow {
+        LeadingColumns {
             statView("Min", labelFont: labelFont) {
                 Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
             }
@@ -459,14 +459,12 @@ private struct FullGraphPeriodStats {
     var inRangePercent: Int { max(0, 100 - belowPercent - abovePercent) }
 }
 
-/// Lays its subviews out side by side, the first on the left edge and the last on the
-/// right edge, with equal gaps between them, so the row has the same margin on both sides.
-private struct SpreadRow: Layout {
-    var minimumGap: CGFloat = 8
-
+/// Lays its subviews out in columns of equal width, each one at the left of its column,
+/// like a table: labels and values start on the same evenly spaced lines.
+private struct LeadingColumns: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let neededWidth = sizes.map(\.width).reduce(0, +) + minimumGap * CGFloat(max(subviews.count - 1, 0))
+        let neededWidth = (sizes.map(\.width).max() ?? 0) * CGFloat(subviews.count)
         let height = sizes.map(\.height).max() ?? 0
         guard let proposedWidth = proposal.width, proposedWidth.isFinite else {
             return CGSize(width: neededWidth, height: height)
@@ -475,17 +473,14 @@ private struct SpreadRow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let totalWidth = sizes.map(\.width).reduce(0, +)
-        let gap = subviews.count > 1 ? max(0, bounds.width - totalWidth) / CGFloat(subviews.count - 1) : 0
-        var x = subviews.count > 1 ? bounds.minX : bounds.midX - totalWidth / 2
-        for (subview, size) in zip(subviews, sizes) {
+        guard !subviews.isEmpty else { return }
+        let columnWidth = bounds.width / CGFloat(subviews.count)
+        for (index, subview) in subviews.enumerated() {
             subview.place(
-                at: CGPoint(x: x, y: bounds.midY),
+                at: CGPoint(x: bounds.minX + columnWidth * CGFloat(index), y: bounds.midY),
                 anchor: .leading,
-                proposal: ProposedViewSize(size)
+                proposal: ProposedViewSize(width: columnWidth, height: bounds.height)
             )
-            x += size.width + gap
         }
     }
 }
