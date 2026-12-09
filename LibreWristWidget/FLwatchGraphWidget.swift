@@ -91,7 +91,7 @@ struct FLwatchGraphWidgetEntryView : View {
         Text("\(Text(Image(systemName: "sensor")).font(iconFont).foregroundStyle(secondaryColor)) \(Text(entry.date, style: .timer).foregroundStyle(secondaryColor))")
             .multilineTextAlignment(trailing ? .trailing : .leading)
             .monospacedDigit()
-            .frame(width: timerWidth + 20, alignment: trailing ? .trailing : .leading)
+            .frame(width: timerWidth + 16, alignment: trailing ? .trailing : .leading)
     }
 
     /// IOB and time since the last reading (and the delta, if asked) in one font, never truncated.
@@ -101,7 +101,9 @@ struct FLwatchGraphWidgetEntryView : View {
                 Text(verbatim: glucoseDelta)
             }
             iobView
-            elapsedView(timerWidth: timerWidth, iconFont: iconFont)
+            // A running timer always takes its whole frame; keeping it on the right puts the
+            // spare room between the groups, so the visible row stays centred.
+            elapsedView(timerWidth: timerWidth, iconFont: iconFont, trailing: true)
         }
         .font(font)
         .monospacedDigit()
