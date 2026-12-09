@@ -72,15 +72,12 @@ struct FLwatchFullGraphWidgetEntryView: View {
         GlucoseUnit(uom: entry.uom).description
     }
 
+    /// Time since the last reading. Icon and timer are one text, so the icon stays next to the digits.
     private func elapsedView(timerWidth: CGFloat, trailing: Bool = false) -> some View {
-        HStack(spacing: 2) {
-            Image(systemName: "clock")
-                .imageScale(.small)
-            Text(entry.date, style: .timer)
-                .multilineTextAlignment(trailing ? .trailing : .leading)
-                .monospacedDigit()
-                .frame(width: timerWidth, alignment: trailing ? .trailing : .leading)
-        }
+        Text("\(Image(systemName: "timer")) \(Text(entry.date, style: .timer))")
+            .multilineTextAlignment(trailing ? .trailing : .leading)
+            .monospacedDigit()
+            .frame(width: timerWidth + 20, alignment: trailing ? .trailing : .leading)
     }
 
     private var refreshButton: some View {
