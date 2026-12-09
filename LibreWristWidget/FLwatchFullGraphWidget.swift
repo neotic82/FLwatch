@@ -173,7 +173,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 .padding(.bottom, 6)
             }
             .containerBackground(for: .widget) {
-                colorScheme == .dark ? Color.black : entry.lastGlucoseMeasurement.color.color
+                if colorScheme == .dark {
+                    Color.black
+                } else {
+                    WidgetRangeBackground(color: entry.lastGlucoseMeasurement.color.color)
+                }
             }
 
         case .systemMedium:
@@ -226,7 +230,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 .padding(.trailing, 10)
             }
             .containerBackground(for: .widget) {
-                colorScheme == .dark ? Color.black : entry.lastGlucoseMeasurement.color.color
+                if colorScheme == .dark {
+                    Color.black
+                } else {
+                    WidgetRangeBackground(color: entry.lastGlucoseMeasurement.color.color)
+                }
             }
             
         default:
