@@ -178,13 +178,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 .monospacedDigit()
                 .lineLimit(1)
         }
-        .fixedSize()
-        .frame(maxWidth: .infinity)
     }
 
     /// Minimum, average, maximum and time of the last dose, all labels in one font.
     private func statsRow(labelFont: Font) -> some View {
-        HStack(spacing: 4) {
+        EqualWidthColumns {
             statView("Min", labelFont: labelFont) {
                 Text(verbatim: periodStats.map { $0.minimum.asGlucose(glucoseUnitValue: entry.uom) } ?? "--")
             }
@@ -442,6 +440,32 @@ private struct FullGraphPeriodStats {
     var belowPercent: Int { Int((below * 100).rounded()) }
     var abovePercent: Int { Int((above * 100).rounded()) }
     var inRangePercent: Int { max(0, 100 - belowPercent - abovePercent) }
+}
+
+/// Lays its subviews out side by side in columns of equal width, each as wide as the
+/// widest subview needs, so their centres are evenly spaced.
+private struct EqualWidthColumns: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let neededWidth = (sizes.map(\.width).max() ?? 0) * CGFloat(subviews.count)
+        let height = sizes.map(\.height).max() ?? 0
+        guard let proposedWidth = proposal.width, proposedWidth.isFinite else {
+            return CGSize(width: neededWidth, height: height)
+        }
+        return CGSize(width: proposedWidth, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let columnWidth = bounds.width / CGFloat(subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(
+                at: CGPoint(x: bounds.minX + columnWidth * (CGFloat(index) + 0.5), y: bounds.midY),
+                anchor: .center,
+                proposal: ProposedViewSize(width: columnWidth, height: bounds.height)
+            )
+        }
+    }
 }
 
 private struct TimeInRangeBar: View {
