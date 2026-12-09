@@ -60,8 +60,11 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .imageScale(.small)
                     .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
             } else if entry.currentIOB > 0 {
+                // The symbol is diagonal: stand it upright so it takes less width.
                 Image(systemName: "syringe.fill")
                     .imageScale(.small)
+                    .rotationEffect(.degrees(-45))
+                    .padding(.horizontal, -2)
                     .foregroundStyle(secondaryColor)
             }
             Text(currentIOB)
@@ -356,17 +359,17 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .lineLimit(1)
                     .foregroundColor(secondaryColor)
                     Spacer(minLength: 0)
-                    HStack(spacing: 10) {
+                    HStack(spacing: 6) {
                         iobView
                         elapsedView(timerWidth: 56)
                     }
                     .font(.body.weight(.heavy))
                     .monospacedDigit()
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .foregroundColor(secondaryColor)
                 }
-                .frame(width: 140)
+                .frame(width: 150)
                 .padding(.vertical, 8)
                 .padding(.trailing, 10)
             }
