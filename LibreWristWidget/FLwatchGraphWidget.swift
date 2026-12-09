@@ -171,7 +171,11 @@ struct FLwatchGraphWidgetEntryView : View {
                 .padding(.bottom, 6)
             }
             .containerBackground(for: .widget) {
-                colorScheme == .dark ? Color.black : entry.lastGlucoseMeasurement.color.color
+                if colorScheme == .dark {
+                    Color.black
+                } else {
+                    WidgetRangeBackground(color: entry.lastGlucoseMeasurement.color.color)
+                }
             }
 
         case .systemMedium:
@@ -224,7 +228,11 @@ struct FLwatchGraphWidgetEntryView : View {
                 .padding(.trailing, 10)
             }
             .containerBackground(for: .widget) {
-                colorScheme == .dark ? Color.black : entry.lastGlucoseMeasurement.color.color
+                if colorScheme == .dark {
+                    Color.black
+                } else {
+                    WidgetRangeBackground(color: entry.lastGlucoseMeasurement.color.color)
+                }
             }
             
         default:
@@ -388,5 +396,20 @@ enum WidgetGlucoseDelta {
         }
         if difference == 0 { return "±0" }
         return difference.formatted(.number.sign(strategy: .always()))
+    }
+}
+
+/// Light-mode background of the Home Screen graph widgets: a soft tint of the glucose range
+/// colour on white, so the black text and the coloured graph points stay easy to read.
+struct WidgetRangeBackground: View {
+    let color: Color
+
+    var body: some View {
+        LinearGradient(
+            colors: [color.opacity(0.30), color.opacity(0.55)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .background(Color.white)
     }
 }
