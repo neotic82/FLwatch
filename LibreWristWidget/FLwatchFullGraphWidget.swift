@@ -48,9 +48,20 @@ struct FLwatchFullGraphWidgetEntryView: View {
         colorScheme == .dark ? Color.gray : Color.black
     }
 
-    /// No insulin on board: leave the space to the glucose information.
-    private var showsIOB: Bool {
-        entry.currentIOB != 0
+    /// No insulin on board at all: flag it, since it can mean a missed dose.
+    private var hasNoIOB: Bool {
+        entry.currentIOB == 0
+    }
+
+    private var iobView: some View {
+        HStack(spacing: 2) {
+            if hasNoIOB {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .imageScale(.small)
+                    .foregroundStyle(colorScheme == .dark ? Color.orange : Color.black)
+            }
+            Text(currentIOB)
+        }
     }
 
     private var glucoseDelta: String? {
@@ -149,9 +160,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     if let glucoseDelta {
                         Text(verbatim: glucoseDelta)
                     }
-                    if showsIOB {
-                        Text(currentIOB)
-                    }
+                    iobView
                     Spacer(minLength: 0)
                     elapsedView(timerWidth: 44)
                 }
@@ -203,9 +212,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .foregroundColor(secondaryColor)
                     Spacer(minLength: 0)
                     HStack(spacing: 10) {
-                        if showsIOB {
-                            Text(currentIOB)
-                        }
+                        iobView
                         elapsedView(timerWidth: 56)
                     }
                     .font(.body.weight(.heavy))
