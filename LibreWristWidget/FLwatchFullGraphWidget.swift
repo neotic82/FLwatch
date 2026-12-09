@@ -74,7 +74,8 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
     /// Time since the last reading. Icon and timer are one text, so the icon stays next to the digits.
     private func elapsedView(timerWidth: CGFloat, trailing: Bool = false) -> some View {
-        Text("\(Image(systemName: "timer")) \(Text(entry.date, style: .timer))")
+        // Explicit colours: an image inside a text does not always pick up the outer foreground colour.
+        Text("\(Text(Image(systemName: "sensor")).foregroundStyle(secondaryColor)) \(Text(entry.date, style: .timer).foregroundStyle(secondaryColor))")
             .multilineTextAlignment(trailing ? .trailing : .leading)
             .monospacedDigit()
             .frame(width: timerWidth + 20, alignment: trailing ? .trailing : .leading)
