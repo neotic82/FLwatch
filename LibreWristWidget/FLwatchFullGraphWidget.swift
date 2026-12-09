@@ -279,6 +279,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 statsRow(labelFont: .system(size: 9, weight: .semibold))
             }
             .foregroundColor(secondaryColor)
+            .padding(.top, 6)
         }
         .padding(16)
     }
