@@ -474,7 +474,8 @@ private struct MediumSupplementalActivityView: View {
                         )
                         .monospacedDigit()
                         .lineLimit(1)
-                        .fixedSize()
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 50, alignment: .trailing)
                     }
                 }
 //#endif

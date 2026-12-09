@@ -77,39 +77,41 @@ struct FLwatchFullGraphWidgetEntryView: View {
         GlucoseUnit(uom: entry.uom).description
     }
 
+    /// Width template for the running timer: a timer text always fills the space it is given,
+    /// so it is laid over an invisible text as wide as the longest value it will show for now.
+    private var elapsedTemplate: String {
+        Date.now.timeIntervalSince(entry.date) < 50 * 60 ? "00:00" : "0:00:00"
+    }
+
     /// Time since the last reading. The icon is a separate view so it always takes the colour,
-    /// and the stopwatch takes just the width of its digits, so the icon stays next to them.
-    private func elapsedView(timerWidth: CGFloat, iconFont: Font = .subheadline.weight(.semibold), trailing: Bool = false) -> some View {
+    /// and the digits sit on the icon's side of the template, never truncated.
+    private func elapsedView(iconFont: Font = .subheadline.weight(.semibold)) -> some View {
         HStack(spacing: 3) {
             Image(systemName: "sensor")
                 .font(iconFont)
-            Text(
-                .currentDate,
-                format: .stopwatch(
-                    startingAt: entry.date,
-                    showsHours: false,
-                    maxFieldCount: 2,
-                    maxPrecision: .seconds(1)
-                )
-            )
-            .monospacedDigit()
-            .lineLimit(1)
-            // Its own width, never truncated: the row shrinks as a whole when it does not fit.
-            .fixedSize()
+            Text(verbatim: elapsedTemplate)
+                .monospacedDigit()
+                .lineLimit(1)
+                .hidden()
+                .overlay(alignment: .leading) {
+                    Text(entry.date, style: .timer)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .multilineTextAlignment(.leading)
+                }
         }
         .foregroundStyle(secondaryColor)
     }
 
     /// IOB and time since the last reading (and the delta, if asked) in one font, never truncated.
-    private func footerRow(spacing: CGFloat, timerWidth: CGFloat, font: Font, iconFont: Font, showsDelta: Bool) -> some View {
+    private func footerRow(spacing: CGFloat, font: Font, iconFont: Font, showsDelta: Bool) -> some View {
         HStack(spacing: spacing) {
             if showsDelta, let glucoseDelta {
                 Text(verbatim: glucoseDelta)
             }
             iobView
-            // A running timer always takes its whole frame; keeping it on the right puts the
-            // spare room between the groups, so the visible row stays centred.
-            elapsedView(timerWidth: timerWidth, iconFont: iconFont, trailing: true)
+            elapsedView(iconFont: iconFont)
         }
         .font(font)
         .monospacedDigit()
@@ -261,7 +263,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                         // Line the icon up with the right edge of the values below.
                         .padding(.trailing, -4)
                     iobView
-                    elapsedView(timerWidth: 52, trailing: true)
+                    elapsedView()
                 }
                 .font(.body.weight(.heavy))
                 .monospacedDigit()
@@ -336,9 +338,9 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
                 // The first variant that fits is used, so the whole row always shares one size.
                 ViewThatFits(in: .horizontal) {
-                    footerRow(spacing: 5, timerWidth: 40, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 5, timerWidth: 37, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 4, timerWidth: 34, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 4, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 14)
@@ -388,9 +390,9 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     .foregroundColor(secondaryColor)
                     Spacer(minLength: 0)
                     ViewThatFits(in: .horizontal) {
-                        footerRow(spacing: 8, timerWidth: 52, font: .body.weight(.heavy), iconFont: .subheadline.weight(.semibold), showsDelta: false)
-                        footerRow(spacing: 6, timerWidth: 46, font: .subheadline.weight(.heavy), iconFont: .footnote.weight(.semibold), showsDelta: false)
-                        footerRow(spacing: 6, timerWidth: 40, font: .footnote.weight(.heavy), iconFont: .caption.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 8, font: .body.weight(.heavy), iconFont: .subheadline.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, font: .subheadline.weight(.heavy), iconFont: .footnote.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, font: .footnote.weight(.heavy), iconFont: .caption.weight(.semibold), showsDelta: false)
                     }
                 }
                 .frame(width: 150)
