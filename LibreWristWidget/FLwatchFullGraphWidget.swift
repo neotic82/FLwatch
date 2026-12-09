@@ -150,7 +150,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.leading, 16)
+                .padding(.leading, 24)
                 .padding(.top, 5)
                 .padding(.bottom, -2)
 

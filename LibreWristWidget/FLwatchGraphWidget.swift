@@ -146,7 +146,7 @@ struct FLwatchGraphWidgetEntryView : View {
                     .buttonStyle(.plain)
 //                        .padding(.trailing, 5)
                 }
-                .padding(.leading, 16)
+                .padding(.leading, 24)
                 .padding(.top, 5)
                 .padding(.bottom, -2)
 
