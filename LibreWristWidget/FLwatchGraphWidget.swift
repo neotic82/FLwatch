@@ -85,13 +85,27 @@ struct FLwatchGraphWidgetEntryView : View {
         GlucoseUnit(uom: entry.uom).description
     }
 
-    /// Time since the last reading. Icon and timer are one text, so the icon stays next to the digits.
+    /// Time since the last reading. The icon is a separate view so it always takes the colour,
+    /// and the stopwatch always shows MM:SS, so a tight frame keeps the icon next to the digits.
     private func elapsedView(timerWidth: CGFloat, iconFont: Font = .subheadline.weight(.semibold), trailing: Bool = false) -> some View {
-        // Explicit colours: an image inside a text does not always pick up the outer foreground colour.
-        Text("\(Text(Image(systemName: "sensor")).font(iconFont).foregroundStyle(secondaryColor)) \(Text(entry.date, style: .timer).foregroundStyle(secondaryColor))")
-            .multilineTextAlignment(trailing ? .trailing : .leading)
+        HStack(spacing: 3) {
+            Image(systemName: "sensor")
+                .font(iconFont)
+            Text(
+                .currentDate,
+                format: .stopwatch(
+                    startingAt: entry.date,
+                    showsHours: false,
+                    maxFieldCount: 2,
+                    maxPrecision: .seconds(1)
+                )
+            )
             .monospacedDigit()
-            .frame(width: timerWidth + 16, alignment: trailing ? .trailing : .leading)
+            .lineLimit(1)
+            .multilineTextAlignment(.trailing)
+            .frame(width: timerWidth, alignment: .trailing)
+        }
+        .foregroundStyle(secondaryColor)
     }
 
     /// IOB and time since the last reading (and the delta, if asked) in one font, never truncated.
@@ -177,9 +191,9 @@ struct FLwatchGraphWidgetEntryView : View {
 
                 // The first variant that fits is used, so the whole row always shares one size.
                 ViewThatFits(in: .horizontal) {
-                    footerRow(spacing: 5, timerWidth: 38, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 5, timerWidth: 35, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
-                    footerRow(spacing: 4, timerWidth: 32, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 40, font: .footnote.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 5, timerWidth: 37, font: .caption.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
+                    footerRow(spacing: 4, timerWidth: 34, font: .caption2.weight(.heavy), iconFont: .caption2.weight(.semibold), showsDelta: true)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 14)
@@ -229,9 +243,9 @@ struct FLwatchGraphWidgetEntryView : View {
                     .foregroundColor(secondaryColor)
                     Spacer(minLength: 0)
                     ViewThatFits(in: .horizontal) {
-                        footerRow(spacing: 8, timerWidth: 56, font: .body.weight(.heavy), iconFont: .subheadline.weight(.semibold), showsDelta: false)
-                        footerRow(spacing: 6, timerWidth: 50, font: .subheadline.weight(.heavy), iconFont: .footnote.weight(.semibold), showsDelta: false)
-                        footerRow(spacing: 6, timerWidth: 44, font: .footnote.weight(.heavy), iconFont: .caption.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 8, timerWidth: 52, font: .body.weight(.heavy), iconFont: .subheadline.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, timerWidth: 46, font: .subheadline.weight(.heavy), iconFont: .footnote.weight(.semibold), showsDelta: false)
+                        footerRow(spacing: 6, timerWidth: 40, font: .footnote.weight(.heavy), iconFont: .caption.weight(.semibold), showsDelta: false)
                     }
                 }
                 .frame(width: 150)
