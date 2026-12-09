@@ -72,14 +72,14 @@ struct FLwatchFullGraphWidgetEntryView: View {
         GlucoseUnit(uom: entry.uom).description
     }
 
-    private func elapsedView(timerWidth: CGFloat) -> some View {
+    private func elapsedView(timerWidth: CGFloat, trailing: Bool = false) -> some View {
         HStack(spacing: 2) {
             Image(systemName: "clock")
                 .imageScale(.small)
             Text(entry.date, style: .timer)
-                .multilineTextAlignment(.leading)
+                .multilineTextAlignment(trailing ? .trailing : .leading)
                 .monospacedDigit()
-                .frame(width: timerWidth, alignment: .leading)
+                .frame(width: timerWidth, alignment: trailing ? .trailing : .leading)
         }
     }
 
@@ -162,13 +162,13 @@ struct FLwatchFullGraphWidgetEntryView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func rangeLegendItem(_ title: LocalizedStringKey, color: Color, share: Double) -> some View {
+    private func rangeLegendItem(_ title: LocalizedStringKey, color: Color, percent: Int) -> some View {
         HStack(spacing: 3) {
             Circle()
                 .fill(color)
                 .frame(width: 7, height: 7)
             Text(title)
-            Text(verbatim: "\(Int((share * 100).rounded()))%")
+            Text(verbatim: "\(percent)%")
                 .fontWeight(.heavy)
                 .monospacedDigit()
         }
@@ -203,8 +203,10 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 6) {
                     refreshButton
+                        // Line the icon up with the right edge of the values below.
+                        .padding(.trailing, -4)
                     iobView
-                    elapsedView(timerWidth: 56)
+                    elapsedView(timerWidth: 56, trailing: true)
                 }
                 .font(.body.weight(.heavy))
                 .monospacedDigit()
@@ -219,9 +221,9 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 VStack(spacing: 4) {
                     TimeInRangeBar(stats: stats)
                     HStack(spacing: 10) {
-                        rangeLegendItem("Low", color: .red, share: stats.below)
-                        rangeLegendItem("In range", color: .green, share: stats.inRange)
-                        rangeLegendItem("High", color: .orange, share: stats.above)
+                        rangeLegendItem("Low", color: .red, percent: stats.belowPercent)
+                        rangeLegendItem("In range", color: .green, percent: stats.inRangePercent)
+                        rangeLegendItem("High", color: .orange, percent: stats.abovePercent)
                     }
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
@@ -419,6 +421,11 @@ private struct FullGraphPeriodStats {
         self.maximum = maximum
         average = Int((Double(values.reduce(0, +)) / count).rounded())
     }
+
+    // Rounded so that the three shares always add up to 100 %.
+    var belowPercent: Int { Int((below * 100).rounded()) }
+    var abovePercent: Int { Int((above * 100).rounded()) }
+    var inRangePercent: Int { max(0, 100 - belowPercent - abovePercent) }
 }
 
 private struct TimeInRangeBar: View {
