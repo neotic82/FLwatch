@@ -39,6 +39,49 @@ struct FLwatchFullGraphWidgetEntryView: View {
             return "\(String(format: "%.1f", entry.currentIOB))u"
         }
     }
+
+    private var primaryColor: Color {
+        colorScheme == .dark ? entry.lastGlucoseMeasurement.color.color : Color.black
+    }
+
+    private var secondaryColor: Color {
+        colorScheme == .dark ? Color.gray : Color.black
+    }
+
+    /// No insulin on board: leave the space to the glucose information.
+    private var showsIOB: Bool {
+        entry.currentIOB != 0
+    }
+
+    private var glucoseDelta: String? {
+        WidgetGlucoseDelta.text(last: entry.lastGlucoseMeasurement, graph: entry.graph, uom: entry.uom)
+    }
+
+    private var unitLabel: String {
+        GlucoseUnit(uom: entry.uom).description
+    }
+
+    private func elapsedView(timerWidth: CGFloat) -> some View {
+        HStack(spacing: 2) {
+            Image(systemName: "clock")
+                .imageScale(.small)
+            Text(entry.date, style: .timer)
+                .multilineTextAlignment(.leading)
+                .monospacedDigit()
+                .frame(width: timerWidth, alignment: .leading)
+        }
+    }
+
+    private var refreshButton: some View {
+        Button(intent: ReloadWidgetIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(secondaryColor)
+                .padding(4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
     
     private var smallChartStyle: FullGraphWidgetChartStyle {
         .init(
@@ -102,74 +145,77 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
                 graphView(style: smallChartStyle)
 
-                HStack {
-                    Spacer()
-                    Text(currentIOB)
-                        .font(.footnote.weight(.heavy).monospaced())
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
-                        .foregroundColor(colorScheme == .dark ? Color.gray : Color.black)
-                    Spacer()
-                    Text(entry.date, style: .timer)
-                        .font(.footnote.weight(.heavy).monospaced())
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
-                        .foregroundColor(colorScheme == .dark ? Color.gray : Color.black)
-                        .frame(width: 60, alignment: .trailing)
-                        .monospacedDigit()
-                    Spacer()
+                HStack(spacing: 6) {
+                    if let glucoseDelta {
+                        Text(verbatim: glucoseDelta)
+                    }
+                    if showsIOB {
+                        Text(currentIOB)
+                    }
+                    Spacer(minLength: 0)
+                    elapsedView(timerWidth: 44)
                 }
-                .padding(.bottom, 4)
+                .font(.footnote.weight(.heavy))
+                .monospacedDigit()
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .foregroundColor(secondaryColor)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 6)
             }
             .containerBackground(for: .widget) {
                 colorScheme == .dark ? Color.black : entry.lastGlucoseMeasurement.color.color
             }
 
         case .systemMedium:
-            HStack {
+            HStack(spacing: 0) {
                 graphView(style: mediumChartStyle)
                     .padding()
-                    .padding(.trailing, -15)
+                    .padding(.trailing, -10)
 
-                VStack(alignment: .center, spacing: 0) {
+                VStack(spacing: 0) {
                     HStack {
                         Spacer()
+                        refreshButton
+                    }
+                    Spacer(minLength: 0)
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(verbatim: glucose)
+                            .font(.system(size: 46, weight: glucoseFontWeight))
+                            .strikethrough(isStaleGlucose)
                         Text(verbatim: entry.lastGlucoseMeasurement.trendArrow?.symbol ?? "-")
-                            .font(.system(size: 48, weight: .heavy, design: .monospaced))
-                            .foregroundColor(colorScheme == .dark ? entry.lastGlucoseMeasurement.color.color : Color.black)
-                        Spacer()
+                            .font(.system(size: 34, weight: .heavy, design: .monospaced))
                     }
-                    .overlay(alignment: .topTrailing) {
-                        Button(intent: ReloadWidgetIntent()) {
-                            Image(systemName: "arrow.clockwise")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
-                                .padding(4)
-                                .contentShape(Rectangle())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundColor(primaryColor)
+                    .widgetAccentable()
+                    HStack(spacing: 6) {
+                        Text(verbatim: unitLabel)
+                        if let glucoseDelta {
+                            Text(verbatim: glucoseDelta)
+                                .fontWeight(.heavy)
                         }
-                        .buttonStyle(.plain)
                     }
-                    Text(verbatim: glucose)
-                        .font(.system(size: 52, weight: glucoseFontWeight))
-                        .strikethrough(isStaleGlucose)
-                        .foregroundColor(colorScheme == .dark ? entry.lastGlucoseMeasurement.color.color : Color.black)
-                        .padding(.top, -5)
-                    HStack(spacing: 15) {
-                        Text(currentIOB)
-                            .font(.body.weight(.heavy))
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(1)
-                            .foregroundColor(colorScheme == .dark ? Color.gray : Color.black)
-                        Text(entry.date, style: .timer)
-                            .font(.body.weight(.heavy))
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(1)
-                            .foregroundColor(colorScheme == .dark ? Color.gray : Color.black)
-                            .frame(width: 60)
-                            .monospacedDigit()
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .foregroundColor(secondaryColor)
+                    Spacer(minLength: 0)
+                    HStack(spacing: 10) {
+                        if showsIOB {
+                            Text(currentIOB)
+                        }
+                        elapsedView(timerWidth: 56)
                     }
-                    .padding(.top, 4)
+                    .font(.body.weight(.heavy))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                    .foregroundColor(secondaryColor)
                 }
+                .frame(width: 140)
+                .padding(.vertical, 8)
                 .padding(.trailing, 10)
             }
             .containerBackground(for: .widget) {
@@ -269,7 +315,7 @@ private struct FullGraphWidgetChart: View {
     }
     
     private var yAxisStride: Double {
-        entry.uom == 0 ? 3 : 50
+        entry.uom == 0 ? 5 : 100
     }
     
     private var quarterYAxisIOBCurve: Double {
