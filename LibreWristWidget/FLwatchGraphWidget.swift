@@ -88,7 +88,7 @@ struct FLwatchGraphWidgetEntryView : View {
     /// Time since the last reading. Icon and timer are one text, so the icon stays next to the digits.
     private func elapsedView(timerWidth: CGFloat, iconFont: Font = .subheadline.weight(.semibold), trailing: Bool = false) -> some View {
         // Explicit colours: an image inside a text does not always pick up the outer foreground colour.
-        Text("\(Text(Image(systemName: "dot.radiowaves.left.and.right")).font(iconFont).foregroundStyle(secondaryColor)) \(Text(entry.date, style: .timer).foregroundStyle(secondaryColor))")
+        Text("\(Text(Image(systemName: "sensor")).font(iconFont).foregroundStyle(secondaryColor)) \(Text(entry.date, style: .timer).foregroundStyle(secondaryColor))")
             .multilineTextAlignment(trailing ? .trailing : .leading)
             .monospacedDigit()
             .frame(width: timerWidth + 20, alignment: trailing ? .trailing : .leading)
