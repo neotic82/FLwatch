@@ -156,14 +156,14 @@ struct FLwatchFullGraphWidgetEntryView: View {
 
                 graphView(style: smallChartStyle)
 
-                HStack(spacing: 6) {
+                HStack(spacing: 10) {
                     if let glucoseDelta {
                         Text(verbatim: glucoseDelta)
                     }
                     iobView
-                    Spacer(minLength: 0)
                     elapsedView(timerWidth: 44)
                 }
+                .frame(maxWidth: .infinity)
                 .font(.footnote.weight(.heavy))
                 .monospacedDigit()
                 .minimumScaleFactor(0.7)
