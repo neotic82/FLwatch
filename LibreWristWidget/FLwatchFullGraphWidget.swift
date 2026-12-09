@@ -126,7 +126,6 @@ struct FLwatchFullGraphWidgetEntryView: View {
         case .systemSmall:
             VStack {
                 HStack {
-                    Spacer()
                     Text(verbatim: glucose)
                         .font(.title2.weight(glucoseFontWeight))
                         .minimumScaleFactor(0.7)
@@ -151,6 +150,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                .padding(.leading, 16)
                 .padding(.top, 5)
                 .padding(.bottom, -2)
 

@@ -112,7 +112,6 @@ struct FLwatchGraphWidgetEntryView : View {
             VStack {
 
                 HStack {
-                    Spacer()
                     Text(verbatim: glucose)
                         .font(.title2.weight(glucoseFontWeight))
                             .minimumScaleFactor(0.7)
@@ -147,6 +146,7 @@ struct FLwatchGraphWidgetEntryView : View {
                     .buttonStyle(.plain)
 //                        .padding(.trailing, 5)
                 }
+                .padding(.leading, 16)
                 .padding(.top, 5)
                 .padding(.bottom, -2)
 
