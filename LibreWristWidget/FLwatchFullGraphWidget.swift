@@ -120,6 +120,18 @@ struct FLwatchFullGraphWidgetEntryView: View {
         .foregroundColor(secondaryColor)
     }
 
+    /// Opens FLwatch on the insulin entry screen.
+    private var addInsulinButton: some View {
+        Button(intent: OpenInsulinEntryIntent()) {
+            Image(systemName: "plus")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(secondaryColor)
+                .padding(4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var refreshButton: some View {
         Button(intent: ReloadWidgetIntent()) {
             Image(systemName: "arrow.clockwise")
@@ -270,9 +282,12 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 6) {
-                    refreshButton
-                        // Line the icon up with the right edge of the values below.
-                        .padding(.trailing, -4)
+                    HStack(spacing: 0) {
+                        addInsulinButton
+                        refreshButton
+                    }
+                    // Line the icon up with the right edge of the values below.
+                    .padding(.trailing, -4)
                     iobView
                     // Right edge in line with the insulin on board above.
                     elapsedView(alignsRight: true)
@@ -332,15 +347,26 @@ struct FLwatchFullGraphWidgetEntryView: View {
                     Spacer()
                 }
                 .overlay(alignment: .topTrailing) {
-                    Button(intent: ReloadWidgetIntent()) {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
-                            // No content margins in this widget: keep clear of the rounded corner.
-                            .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 12))
-                            .contentShape(Rectangle())
+                    HStack(spacing: 0) {
+                        // Opens FLwatch on the insulin entry screen.
+                        Button(intent: OpenInsulinEntryIntent()) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
+                                .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 4))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Button(intent: ReloadWidgetIntent()) {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(colorScheme == .dark ? Color.gray : Color.black)
+                                // No content margins in this widget: keep clear of the rounded corner.
+                                .padding(EdgeInsets(top: 6, leading: 4, bottom: 4, trailing: 12))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 .padding(.leading, 24)
                 .padding(.top, 5)
@@ -375,6 +401,7 @@ struct FLwatchFullGraphWidgetEntryView: View {
                 VStack(spacing: 0) {
                     HStack {
                         Spacer()
+                        addInsulinButton
                         refreshButton
                     }
                     Spacer(minLength: 0)
