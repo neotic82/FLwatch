@@ -86,7 +86,7 @@ struct FLwatchGraphWidgetEntryView : View {
     }
 
     /// Time since the last reading. The icon is a separate view so it always takes the colour,
-    /// and the stopwatch always shows MM:SS, so a tight frame keeps the icon next to the digits.
+    /// and the stopwatch takes just the width of its digits, so the icon stays next to them.
     private func elapsedView(timerWidth: CGFloat, iconFont: Font = .subheadline.weight(.semibold), trailing: Bool = false) -> some View {
         HStack(spacing: 3) {
             Image(systemName: "sensor")
@@ -102,8 +102,8 @@ struct FLwatchGraphWidgetEntryView : View {
             )
             .monospacedDigit()
             .lineLimit(1)
-            .multilineTextAlignment(.trailing)
-            .frame(width: timerWidth, alignment: .trailing)
+            // Its own width, never truncated: the row shrinks as a whole when it does not fit.
+            .fixedSize()
         }
         .foregroundStyle(secondaryColor)
     }
